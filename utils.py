@@ -5,7 +5,7 @@ import numpy as np
 from keras import backend as K
 from keras.applications.vgg16 import preprocess_input, decode_predictions
 from keras.models import Model
-from keras_preprocessing import image
+from keras.preprocessing import image
 
 
 def preprocess_image(img_path):

@@ -50,7 +50,7 @@ model_layer_dict1, model_layer_dict2, model_layer_dict3 = init_coverage_tables(m
 
 # ==============================================================================================
 # start gen inputs
-img_paths = image.list_pictures('./seeds/', ext='jpeg')
+img_paths = image.list_pictures('./seeds/', ext='JPEG')
 for _ in xrange(args.seeds):
     gen_img = preprocess_image(random.choice(img_paths))
     orig_img = gen_img.copy()
