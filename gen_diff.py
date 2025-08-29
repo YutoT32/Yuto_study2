@@ -1,10 +1,16 @@
 '''
 usage: python gen_diff.py -h
 '''
-
 from __future__ import print_function
 
 import argparse
+
+import tensorflow as tf
+from keras import backend as K
+config = tf.ConfigProto()
+config.gpu_options.allow_growth = True
+sess = tf.Session(config=config)
+K.set_session(sess)
 
 from keras.applications.resnet50 import ResNet50
 from keras.applications.vgg16 import VGG16
@@ -51,12 +57,13 @@ model_layer_dict1, model_layer_dict2, model_layer_dict3 = init_coverage_tables(m
 # ==============================================================================================
 # start gen inputs
 img_paths = image.list_pictures('./seeds/', ext='JPEG')
-for _ in xrange(args.seeds):
+for i in xrange(args.seeds):
     gen_img = preprocess_image(random.choice(img_paths))
     orig_img = gen_img.copy()
     # first check if input already induces differences
     pred1, pred2, pred3 = model1.predict(gen_img), model2.predict(gen_img), model3.predict(gen_img)
     label1, label2, label3 = np.argmax(pred1[0]), np.argmax(pred2[0]), np.argmax(pred3[0])
+    print(i)
     if not label1 == label2 == label3:
         print(bcolors.OKGREEN + 'input already causes different outputs: {}, {}, {}'.format(decode_label(pred1),
                                                                                             decode_label(pred2),
@@ -83,6 +90,7 @@ for _ in xrange(args.seeds):
         # save the result to disk
         scipy.misc.imsave('./generated_inputs/' + 'already_differ_' + decode_label(pred1) + '_' + decode_label(
             pred2) + '_' + decode_label(pred3) + '.png', gen_img_deprocessed)
+        
         continue
 
     # if all label agrees
